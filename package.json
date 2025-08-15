@@ -9,19 +9,19 @@
   "commands": [
     {
       "name": "courses",
-      "title": "Canvas Courses",
+      "title": "Courses",
       "description": "View and manage your Canvas courses",
       "mode": "view"
     },
     {
       "name": "grades",
-      "title": "Canvas Grades",
+      "title": "Course Grades",
       "description": "Check your Canvas course grades",
       "mode": "view"
     },
     {
       "name": "assignments",
-      "title": "Canvas Assignments",
+      "title": "Assignments",
       "description": "View next due and recently completed assignments",
       "mode": "view"
     }

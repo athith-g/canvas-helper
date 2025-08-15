@@ -168,32 +168,34 @@ class CanvasAPI {
   }
 
   async getGrades(): Promise<Grade[]> {
-    // Get all active courses
     const courses = await this.getCourses();
     const courseGrades: Grade[] = [];
-
-    // Fetch only course-level grades
+    
     for (const course of courses) {
       try {
+        // Use enrollments endpoint to get grades
         const response = await fetch(
           `${this.baseUrl}/api/v1/courses/${course.id}/enrollments?user_id=self&include[]=grades`,
           { headers: this.getHeaders() }
         );
-
+        
         if (response.ok) {
           const enrollments = await response.json() as any[];
+          
           if (enrollments.length > 0 && enrollments[0].grades) {
             const grades = enrollments[0].grades;
-            if (grades.current_score !== null || grades.final_score !== null) {
+            
+            // Use current_score instead of final_score
+            if (grades.current_score !== null && grades.current_score !== undefined) {
               courseGrades.push({
                 id: course.id,
                 assignment_id: 0, // Course-level grade
                 assignment_name: "Course Grade",
                 course_id: course.id,
                 course_name: course.name,
-                score: grades.final_score || grades.current_score || 0,
+                score: grades.current_score,
                 points_possible: 100,
-                grade: grades.final_grade || grades.current_grade || "N/A"
+                grade: grades.current_grade || "N/A"
               });
             }
           }
@@ -202,7 +204,7 @@ class CanvasAPI {
         console.warn(`Failed to fetch grades for course ${course.name}:`, error);
       }
     }
-
+    
     return courseGrades;
   }
 
