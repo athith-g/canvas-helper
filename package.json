@@ -8,6 +8,12 @@
   "license": "MIT",
   "commands": [
     {
+      "name": "dashboard",
+      "title": "Canvas Dashboard",
+      "description": "Quick access to your Canvas dashboard",
+      "mode": "no-view"
+    },
+    {
       "name": "courses",
       "title": "Canvas Courses",
       "description": "View and manage your Canvas courses with quick navigation actions",
