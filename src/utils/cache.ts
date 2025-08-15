@@ -19,7 +19,7 @@ export class CanvasCache {
       if (!this.cache.has(key)) {
         return null;
       }
-      
+
       const cached = this.cache.get(key);
       if (cached) {
         const parsed: CacheData<T> = JSON.parse(cached);
@@ -37,7 +37,7 @@ export class CanvasCache {
     try {
       const cacheData: CacheData<T> = {
         data,
-        timestamp: Date.now()
+        timestamp: Date.now(),
       };
       this.cache.set(key, JSON.stringify(cacheData));
     } catch (error) {

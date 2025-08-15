@@ -23,11 +23,7 @@ function CourseNicknameForm({ courseId, currentName, onSetNickname }: CourseNick
     <Form
       actions={
         <ActionPanel>
-          <Action.SubmitForm
-            title="Set Course Nickname"
-            onSubmit={handleSubmit}
-            icon={Icon.Pencil}
-          />
+          <Action.SubmitForm title="Set Course Nickname" onSubmit={handleSubmit} icon={Icon.Pencil} />
         </ActionPanel>
       }
     >
@@ -51,26 +47,29 @@ export default function Command() {
     return await api.getCourses();
   }, []);
 
-  const { data: courses, isLoading, error, refreshData, clearCache } = useDataLoading<Course[]>(
-    [],
-    {
-      cacheKey: "canvas_courses",
-      cache: coursesCache,
-      loadFunction: loadCourses,
-      showCacheToast: true,
-      showRefreshToast: true
-    }
-  );
+  const {
+    data: courses,
+    isLoading,
+    error,
+    refreshData,
+    clearCache,
+  } = useDataLoading<Course[]>([], {
+    cacheKey: "canvas_courses",
+    cache: coursesCache,
+    loadFunction: loadCourses,
+    showCacheToast: true,
+    showRefreshToast: true,
+  });
 
   async function setCourseNickname(courseId: number, currentName: string, nickname: string) {
     try {
       const api = new CanvasAPI();
       await api.setCourseNickname(courseId, nickname);
-      
+
       // Refresh the data to show the updated nickname
       await refreshData();
     } catch (err) {
-      console.error('Failed to set course nickname:', err);
+      console.error("Failed to set course nickname:", err);
     }
   }
 
@@ -79,28 +78,17 @@ export default function Command() {
   }
 
   return (
-    <List 
-      isLoading={isLoading}
-      actions={
-        <CommonActionPanel onRefresh={refreshData} onClearCache={clearCache} />
-      }
-    >
+    <List isLoading={isLoading} actions={<CommonActionPanel onRefresh={refreshData} onClearCache={clearCache} />}>
       <List.Section title="📚 My Courses" subtitle={`${courses.length} active courses`}>
         {courses.map((course) => (
           <List.Item
             key={course.id}
             title={course.name}
             subtitle={course.course_code}
-            accessories={[
-              { text: course.enrollment_state },
-              { date: new Date(course.start_at) }
-            ]}
+            accessories={[{ text: course.enrollment_state }, { date: new Date(course.start_at) }]}
             actions={
               <ActionPanel>
-                <Action.OpenInBrowser
-                  title="Open Course Home"
-                  url={new CanvasAPI().getCourseUrl(course.id)}
-                />
+                <Action.OpenInBrowser title="Open Course Home" url={new CanvasAPI().getCourseUrl(course.id)} />
                 <Action.OpenInBrowser
                   title="Open Modules"
                   url={new CanvasAPI().getCourseModulesUrl(course.id)}
@@ -121,15 +109,12 @@ export default function Command() {
                   url={new CanvasAPI().getCourseFilesUrl(course.id)}
                   icon={Icon.Folder}
                 />
-                <Action.CopyToClipboard
-                  title="Copy Course Code"
-                  content={course.course_code}
-                />
+                <Action.CopyToClipboard title="Copy Course Code" content={course.course_code} />
                 <Action.Push
                   title="Set Course Nickname"
                   icon={Icon.Pencil}
                   target={
-                    <CourseNicknameForm 
+                    <CourseNicknameForm
                       courseId={course.id}
                       currentName={course.name}
                       onSetNickname={setCourseNickname}

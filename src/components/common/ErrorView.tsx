@@ -9,11 +9,7 @@ interface ErrorViewProps {
 export function ErrorView({ error, title = "Error", icon = Icon.ExclamationMark }: ErrorViewProps) {
   return (
     <List>
-      <List.EmptyView
-        icon={icon}
-        title={title}
-        description={error}
-      />
+      <List.EmptyView icon={icon} title={title} description={error} />
     </List>
   );
 }

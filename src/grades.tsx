@@ -14,28 +14,26 @@ export default function Command() {
     return await api.getGrades();
   }, []);
 
-  const { data: grades, isLoading, error, refreshData, clearCache } = useDataLoading<Grade[]>(
-    [],
-    {
-      cacheKey: "canvas_grades",
-      cache: gradesCache,
-      loadFunction: loadGrades,
-      showCacheToast: true,
-      showRefreshToast: true
-    }
-  );
+  const {
+    data: grades,
+    isLoading,
+    error,
+    refreshData,
+    clearCache,
+  } = useDataLoading<Grade[]>([], {
+    cacheKey: "canvas_grades",
+    cache: gradesCache,
+    loadFunction: loadGrades,
+    showCacheToast: true,
+    showRefreshToast: true,
+  });
 
   if (error) {
     return <ErrorView error={error} title="Configuration Error" />;
   }
 
   return (
-    <List 
-      isLoading={isLoading}
-      actions={
-        <CommonActionPanel onRefresh={refreshData} onClearCache={clearCache} />
-      }
-    >
+    <List isLoading={isLoading} actions={<CommonActionPanel onRefresh={refreshData} onClearCache={clearCache} />}>
       <List.Section title="📊 Course Grades" subtitle={`${grades.length} courses with grades`}>
         {grades.length > 0 ? (
           grades.map((grade) => (
@@ -43,17 +41,11 @@ export default function Command() {
               key={grade.id}
               title={grade.course_name}
               subtitle={GradeProcessor.getGradeDescription(grade)}
-              accessories={[
-                { text: GradeProcessor.formatGrade(grade) },
-                { text: "Course Grade" }
-              ]}
+              accessories={[{ text: GradeProcessor.formatGrade(grade) }, { text: "Course Grade" }]}
               icon={GradeProcessor.getGradeIcon(grade.grade)}
               actions={
                 <ActionPanel>
-                  <Action.OpenInBrowser
-                    title="Open Course"
-                    url={new CanvasAPI().getCourseGradesUrl(grade.course_id)}
-                  />
+                  <Action.OpenInBrowser title="Open Course" url={new CanvasAPI().getCourseGradesUrl(grade.course_id)} />
                   <Action.CopyToClipboard
                     title="Copy Grade"
                     content={`${grade.course_name}: ${GradeProcessor.formatGrade(grade)}`}

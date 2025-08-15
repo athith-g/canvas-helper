@@ -20,7 +20,7 @@ export interface DataLoadingOptions<T> {
 
 export function useDataLoading<T>(
   initialData: T,
-  options: DataLoadingOptions<T>
+  options: DataLoadingOptions<T>,
 ): DataLoadingState<T> & {
   refreshData: () => Promise<void>;
   clearCache: () => void;
@@ -37,67 +37,70 @@ export function useDataLoading<T>(
     return freshData;
   }, [cacheKey, cache, loadFunction]);
 
-  const loadData = useCallback(async (useCache: boolean = true) => {
-    try {
-      setIsLoading(true);
-      setError(null);
+  const loadData = useCallback(
+    async (useCache: boolean = true) => {
+      try {
+        setIsLoading(true);
+        setError(null);
 
-      // Try to load from cache first if enabled
-      if (useCache) {
-        const cachedData = await cache.get<T>(cacheKey);
-        if (cachedData) {
-          setData(cachedData);
-          setIsLoading(false);
-          
-          if (showCacheToast) {
-            ErrorHandler.showInfo("Data Loaded", "Showing cached data (refreshing in background)");
-          }
-          
-          // Refresh in background without calling loadData recursively
-          setTimeout(async () => {
-            try {
-              const freshData = await loadFreshData();
-              setData(freshData);
-            } catch (error) {
-              console.warn('Background refresh failed:', error);
+        // Try to load from cache first if enabled
+        if (useCache) {
+          const cachedData = await cache.get<T>(cacheKey);
+          if (cachedData) {
+            setData(cachedData);
+            setIsLoading(false);
+
+            if (showCacheToast) {
+              ErrorHandler.showInfo("Data Loaded", "Showing cached data (refreshing in background)");
             }
-          }, 100);
-          
-          return;
+
+            // Refresh in background without calling loadData recursively
+            setTimeout(async () => {
+              try {
+                const freshData = await loadFreshData();
+                setData(freshData);
+              } catch (error) {
+                console.warn("Background refresh failed:", error);
+              }
+            }, 100);
+
+            return;
+          }
+        }
+
+        // Load fresh data
+        const freshData = await loadFreshData();
+        setData(freshData);
+        setIsLoading(false);
+
+        if (onSuccess) {
+          onSuccess(freshData);
+        }
+      } catch (err) {
+        const errorMessage = ErrorHandler.getErrorMessage(err);
+        setError(errorMessage);
+        setIsLoading(false);
+
+        if (onError) {
+          onError(err);
+        } else {
+          ErrorHandler.showError(err, "Data Loading");
         }
       }
-
-      // Load fresh data
-      const freshData = await loadFreshData();
-      setData(freshData);
-      setIsLoading(false);
-      
-      if (onSuccess) {
-        onSuccess(freshData);
-      }
-    } catch (err) {
-      const errorMessage = ErrorHandler.getErrorMessage(err);
-      setError(errorMessage);
-      setIsLoading(false);
-      
-      if (onError) {
-        onError(err);
-      } else {
-        ErrorHandler.showError(err, "Data Loading");
-      }
-    }
-  }, [cacheKey, cache, loadFreshData, onSuccess, onError, showCacheToast]);
+    },
+    [cacheKey, cache, loadFreshData, onSuccess, onError, showCacheToast],
+  );
 
   const refreshData = useCallback(async () => {
     try {
       cache.remove(cacheKey);
       await loadData(false);
-      
+
       if (showRefreshToast) {
         ErrorHandler.showSuccess("Data Updated", "Fresh data loaded from Canvas");
       }
     } catch (error) {
-      console.warn('Background refresh failed:', error);
+      console.warn("Background refresh failed:", error);
       // Don't show error to user for background refresh
     }
   }, [cacheKey, cache, loadData, showRefreshToast]);
@@ -116,6 +119,6 @@ export function useDataLoading<T>(
     isLoading,
     error,
     refreshData,
-    clearCache
+    clearCache,
   };
 }

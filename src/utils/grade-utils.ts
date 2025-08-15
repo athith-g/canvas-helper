@@ -36,7 +36,7 @@ export class GradeProcessor {
 
   static isPassingGrade(grade: Grade): boolean {
     if (grade.grade !== "N/A") {
-      return !grade.grade.startsWith('F') && !grade.grade.startsWith('D');
+      return !grade.grade.startsWith("F") && !grade.grade.startsWith("D");
     }
     return grade.score >= 60;
   }

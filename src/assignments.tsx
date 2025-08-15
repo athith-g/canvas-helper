@@ -5,7 +5,7 @@ import { assignmentsCache } from "./utils/cache";
 import { AssignmentProcessor, CourseAssignments } from "./utils/assignment-utils";
 import { CommonActionPanel } from "./components/common/ActionPanel";
 import { ErrorView } from "./components/common/ErrorView";
-import CanvasAPI, { Course, Assignment } from "./canvas-api";
+import CanvasAPI from "./canvas-api";
 
 export default function Command() {
   // Create a stable reference to the load function
@@ -25,7 +25,7 @@ export default function Command() {
         assignmentsData.push({
           course,
           nextDue: null,
-          lastCompleted: null
+          lastCompleted: null,
         });
       }
     }
@@ -33,31 +33,29 @@ export default function Command() {
     return assignmentsData;
   }, []);
 
-  const { data: courseAssignments, isLoading, error, refreshData, clearCache } = useDataLoading<CourseAssignments[]>(
-    [],
-    {
-      cacheKey: "canvas_assignments",
-      cache: assignmentsCache,
-      loadFunction: loadAssignmentsData,
-      showCacheToast: true,
-      showRefreshToast: true
-    }
-  );
+  const {
+    data: courseAssignments,
+    isLoading,
+    error,
+    refreshData,
+    clearCache,
+  } = useDataLoading<CourseAssignments[]>([], {
+    cacheKey: "canvas_assignments",
+    cache: assignmentsCache,
+    loadFunction: loadAssignmentsData,
+    showCacheToast: true,
+    showRefreshToast: true,
+  });
 
   if (error) {
     return <ErrorView error={error} title="Configuration Error" />;
   }
 
   return (
-    <List 
-      isLoading={isLoading}
-      actions={
-        <CommonActionPanel onRefresh={refreshData} onClearCache={clearCache} />
-      }
-    >
+    <List isLoading={isLoading} actions={<CommonActionPanel onRefresh={refreshData} onClearCache={clearCache} />}>
       <List.Section title="⏰ Next Due Assignments" subtitle="Upcoming work">
         {courseAssignments
-          .filter(ca => ca.nextDue)
+          .filter((ca) => ca.nextDue)
           .map((courseData) => (
             <List.Item
               key={`next-${courseData.course.id}`}
@@ -65,7 +63,7 @@ export default function Command() {
               subtitle={`${courseData.course.name} • ${AssignmentProcessor.formatDueDate(courseData.nextDue!.due_at)}`}
               accessories={[
                 { text: `${courseData.nextDue!.points_possible} points` },
-                { date: new Date(courseData.nextDue!.due_at) }
+                { date: new Date(courseData.nextDue!.due_at) },
               ]}
               icon={Icon.Clock}
               actions={
@@ -74,10 +72,7 @@ export default function Command() {
                     title="Open Assignment"
                     url={new CanvasAPI().getAssignmentUrl(courseData.nextDue!.id)}
                   />
-                  <Action.OpenInBrowser
-                    title="Open Course"
-                    url={new CanvasAPI().getCourseUrl(courseData.course.id)}
-                  />
+                  <Action.OpenInBrowser title="Open Course" url={new CanvasAPI().getCourseUrl(courseData.course.id)} />
                   <Action.CopyToClipboard
                     title="Copy Assignment Info"
                     content={`${courseData.nextDue!.name} - ${courseData.course.name} - ${AssignmentProcessor.formatDueDate(courseData.nextDue!.due_at)}`}
@@ -86,18 +81,14 @@ export default function Command() {
               }
             />
           ))}
-        {courseAssignments.filter(ca => ca.nextDue).length === 0 && (
-          <List.Item
-            title="No upcoming assignments"
-            subtitle="All caught up!"
-            icon={Icon.Checkmark}
-          />
+        {courseAssignments.filter((ca) => ca.nextDue).length === 0 && (
+          <List.Item title="No upcoming assignments" subtitle="All caught up!" icon={Icon.Checkmark} />
         )}
       </List.Section>
 
       <List.Section title="✅ Recently Completed" subtitle="Last submissions">
         {courseAssignments
-          .filter(ca => ca.lastCompleted)
+          .filter((ca) => ca.lastCompleted)
           .map((courseData) => (
             <List.Item
               key={`completed-${courseData.course.id}`}
@@ -105,7 +96,7 @@ export default function Command() {
               subtitle={`${courseData.course.name} • Submitted: ${new Date(courseData.lastCompleted!.submission!.submitted_at!).toLocaleDateString()}`}
               accessories={[
                 { text: `${courseData.lastCompleted!.points_possible} points` },
-                { date: new Date(courseData.lastCompleted!.submission!.submitted_at!) }
+                { date: new Date(courseData.lastCompleted!.submission!.submitted_at!) },
               ]}
               icon={Icon.Checkmark}
               actions={
@@ -114,10 +105,7 @@ export default function Command() {
                     title="Open Assignment"
                     url={new CanvasAPI().getAssignmentUrl(courseData.lastCompleted!.id)}
                   />
-                  <Action.OpenInBrowser
-                    title="Open Course"
-                    url={new CanvasAPI().getCourseUrl(courseData.course.id)}
-                  />
+                  <Action.OpenInBrowser title="Open Course" url={new CanvasAPI().getCourseUrl(courseData.course.id)} />
                   <Action.CopyToClipboard
                     title="Copy Assignment Info"
                     content={`${courseData.lastCompleted!.name} - ${courseData.course.name} - Submitted: ${new Date(courseData.lastCompleted!.submission!.submitted_at!).toLocaleDateString()}`}
@@ -126,7 +114,7 @@ export default function Command() {
               }
             />
           ))}
-        {courseAssignments.filter(ca => ca.lastCompleted).length === 0 && (
+        {courseAssignments.filter((ca) => ca.lastCompleted).length === 0 && (
           <List.Item
             title="No completed assignments yet"
             subtitle="Start working on your first assignment"
@@ -140,7 +128,7 @@ export default function Command() {
           const hasNextDue = courseData.nextDue !== null;
           const hasCompleted = courseData.lastCompleted !== null;
           const status = hasNextDue ? "🟡 Has upcoming work" : "🟢 All caught up";
-          
+
           return (
             <List.Item
               key={courseData.course.id}
@@ -148,7 +136,7 @@ export default function Command() {
               subtitle={`${courseData.course.course_code} • ${status} • Press Enter to view assignments`}
               accessories={[
                 { text: hasNextDue ? "⏰ Due soon" : "✅ Up to date" },
-                { text: hasCompleted ? "📝 Has submissions" : "🆕 No submissions yet" }
+                { text: hasCompleted ? "📝 Has submissions" : "🆕 No submissions yet" },
               ]}
               icon={hasNextDue ? Icon.Clock : Icon.Checkmark}
               actions={
@@ -157,13 +145,10 @@ export default function Command() {
                     title="Open Course Assignments"
                     url={new CanvasAPI().getCourseAssignmentsUrl(courseData.course.id)}
                   />
-                  <Action.OpenInBrowser
-                    title="Open Course"
-                    url={new CanvasAPI().getCourseUrl(courseData.course.id)}
-                  />
+                  <Action.OpenInBrowser title="Open Course" url={new CanvasAPI().getCourseUrl(courseData.course.id)} />
                   <Action.CopyToClipboard
                     title="Copy Course Stats"
-                    content={`${courseData.course.name}: ${status}${hasNextDue ? ` - Next due: ${courseData.nextDue!.name}` : ''}${hasCompleted ? ` - Last completed: ${courseData.lastCompleted!.name}` : ''}`}
+                    content={`${courseData.course.name}: ${status}${hasNextDue ? ` - Next due: ${courseData.nextDue!.name}` : ""}${hasCompleted ? ` - Last completed: ${courseData.lastCompleted!.name}` : ""}`}
                   />
                 </ActionPanel>
               }
