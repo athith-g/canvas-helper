@@ -1,16 +1,37 @@
 # Canvas LMS Raycast Extension
 
-A Raycast extension that allows you to interact with Canvas Learning Management System directly from your desktop. View courses, check assignments, and navigate Canvas with ease.
+A comprehensive Raycast extension that provides seamless integration with Canvas Learning Management System. Manage your courses, check grades, track assignments, and navigate Canvas efficiently - all from your desktop.
 
-## Features
+## ✨ Features
 
-- **📚 Course Management**: View all your active courses with enrollment status and start dates
-- **📝 Assignment Tracking**: See upcoming assignments and due dates for the next 30 days
-- **🔗 Quick Navigation**: Open courses and assignments directly in Canvas
-- **📋 Course Information**: Access course codes and enrollment details
-- **📝 Assignment Details**: View due dates and submission types
+### 🎓 **Canvas Courses Command**
+- **Course Overview**: View all active courses with enrollment details
+- **Quick Navigation**: Direct access to course home, modules, assignments, grades, and files
+- **Course Management**: Set custom course nicknames for better organization
+- **Smart Caching**: 15-minute cache for fast loading and reduced API calls
+- **Keyboard Shortcuts**: Efficient navigation with custom shortcuts for all actions
 
-## Setup
+### 📊 **Canvas Grades Command** 
+- **Real-time Grades**: Check current course grades with live Canvas data
+- **Grade Display**: View numerical scores and letter grades as provided by Canvas
+- **Course Context**: See grades in context of course names and codes
+- **Smart Caching**: 5-minute cache for up-to-date grade information
+- **Quick Access**: Navigate directly to course grade pages
+
+### 📝 **Canvas Assignments Command**
+- **Next Due Assignments**: See upcoming work across all courses
+- **Recently Completed**: Track your latest submissions and progress
+- **Assignment Statistics**: Course-by-course workload overview with status indicators
+- **Smart Navigation**: Click course titles to view detailed assignments
+- **Efficient Caching**: 10-minute cache for optimal performance
+
+### 🔧 **Technical Features**
+- **Smart Caching**: Intelligent caching system reduces API calls and improves performance
+- **Error Handling**: Graceful fallbacks and user-friendly error messages
+- **Type Safety**: Full TypeScript implementation for reliability
+- **API Efficiency**: Optimized Canvas API usage with proper rate limiting
+
+## 🚀 Setup
 
 ### 1. Get Your Canvas API Token
 
@@ -28,30 +49,42 @@ A Raycast extension that allows you to interact with Canvas Learning Management 
 4. Enter your API token
 5. Save the preferences
 
-### 3. Usage
+## 📱 Usage
 
-- Use the command `Canvas LMS` in Raycast
-- **Courses are displayed prominently at the top** - see your active courses and enrollment details
-- View your assignments below the courses section
-- Click on any item to see available actions
-- Use "Open in Canvas" to navigate directly to Canvas pages
-- Copy course codes or assignment names to clipboard
+### **Canvas Courses** (`Canvas Courses`)
+- View all your active courses with enrollment information
+- Set custom nicknames for courses using the "Set Nickname" action
+- Navigate to course sections (Home, Modules, Assignments, Grades, Files)
+- Use keyboard shortcuts for quick actions
+- Refresh data or clear cache as needed
 
-## Canvas Instance URLs
+### **Canvas Grades** (`Canvas Grades`)
+- Check current course grades across all your classes
+- See both numerical scores and letter grades
+- Navigate directly to course grade pages
+- Refresh grades or clear cache for updated information
+
+### **Canvas Assignments** (`Canvas Assignments`)
+- **Next Due Section**: See assignments due soon across all courses
+- **Recently Completed**: View your latest submissions
+- **Assignment Statistics**: Click course titles to see detailed assignment pages
+- Get workload overview with visual status indicators
+
+## 🔗 Canvas Instance URLs
 
 Common Canvas instance URLs:
 - **Canvas Cloud**: `https://canvas.instructure.com`
 - **Custom Instances**: Your institution's Canvas URL (e.g., `https://canvas.youruniversity.edu`)
 
-## API Permissions
+## 🔐 API Permissions
 
 The extension requires the following Canvas API permissions:
-- Read access to courses
-- Read access to assignments
-- Read access to user enrollments
-- Read access to upcoming events
+- Read access to courses and enrollments
+- Read access to assignments and submissions
+- Read access to user profiles and course nicknames
+- Read access to upcoming events and analytics
 
-## Development
+## 🛠️ Development
 
 ### Prerequisites
 
@@ -76,13 +109,21 @@ npm run dev
 npm run build
 ```
 
-## Troubleshooting
+## 🔧 Troubleshooting
 
 ### Common Issues
 
-1. **"Configuration Error"**: Make sure you've set both Canvas URL and API token in preferences
-2. **"Failed to load Canvas data"**: Check your API token and Canvas URL
-3. **No courses showing**: Verify your API token has the correct permissions
+1. **"Configuration Error"**: Ensure both Canvas URL and API token are set in preferences
+2. **"Failed to load Canvas data"**: Verify your API token and Canvas URL are correct
+3. **No courses showing**: Check that your API token has the necessary permissions
+4. **Grades not updating**: Try refreshing the data or clearing the cache
+
+### Cache Management
+
+- **Courses**: 15-minute cache (refresh manually or clear cache)
+- **Grades**: 5-minute cache (refresh manually or clear cache)  
+- **Assignments**: 10-minute cache (refresh manually or clear cache)
+- Use "Clear Cache" action to force fresh data
 
 ### API Token Security
 
@@ -90,10 +131,33 @@ npm run build
 - The token is stored securely in Raycast preferences
 - You can revoke the token from Canvas Settings if needed
 
-## Contributing
+## 🎯 Keyboard Shortcuts
 
-Feel free to submit issues and enhancement requests!
+### **Courses Command**
+- `⌘ + Enter`: Open course home
+- `⌘ + M`: Open course modules
+- `⌘ + A`: Open course assignments
+- `⌘ + G`: Open course grades
+- `⌘ + F`: Open course files
 
-## License
+### **General Actions**
+- `⌘ + R`: Refresh data
+- `⌘ + C`: Copy to clipboard
+- `⌘ + Delete`: Clear cache
+
+## 🚧 Future Features
+
+Planned enhancements:
+- Due date alerts and notifications
+- Course calendar integration
+- Assignment submission tracking
+- Grade trend analysis
+- Study time tracking
+
+## 🤝 Contributing
+
+Feel free to submit issues, feature requests, and pull requests!
+
+## 📄 License
 
 MIT License - see LICENSE file for details.

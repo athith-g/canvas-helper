@@ -1,28 +1,28 @@
 {
   "$schema": "https://www.raycast.com/schemas/extension.json",
-  "name": "canvaslms",
-  "title": "CanvasLMS",
-  "description": "View courses and assignments from Canvas LMS directly in Raycast.",
+  "name": "canvashelper",
+  "title": "Canvas LMS",
+  "description": "Complete Canvas LMS integration for Raycast - manage courses, check grades, track assignments, and navigate Canvas efficiently.",
   "icon": "extension-icon.png",
   "author": "athitheya_gobinathan",
   "license": "MIT",
   "commands": [
     {
       "name": "courses",
-      "title": "Courses",
-      "description": "View and manage your Canvas courses",
+      "title": "Canvas Courses",
+      "description": "View and manage your Canvas courses with quick navigation actions",
       "mode": "view"
     },
     {
       "name": "grades",
-      "title": "Course Grades",
-      "description": "Check your Canvas course grades",
+      "title": "Canvas Grades",
+      "description": "Check your Canvas course grades with real-time data",
       "mode": "view"
     },
     {
       "name": "assignments",
-      "title": "Assignments",
-      "description": "View next due and recently completed assignments",
+      "title": "Canvas Assignments",
+      "description": "Track next due assignments and view assignment statistics by course",
       "mode": "view"
     }
   ],
