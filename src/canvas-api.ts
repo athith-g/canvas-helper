@@ -17,6 +17,12 @@ export interface Assignment {
   submission_types: string[];
   course_id?: number;
   course_name?: string;
+  submission?: {
+    id: number;
+    submitted_at: string;
+    score?: number;
+    grade?: string;
+  };
 }
 
 export interface Grade {
@@ -206,6 +212,10 @@ class CanvasAPI {
 
   getCourseGradesUrl(courseId: number): string {
     return `${this.baseUrl}/courses/${courseId}/grades`;
+  }
+
+  getCourseAssignmentsUrl(courseId: number): string {
+    return `${this.baseUrl}/courses/${courseId}/assignments`;
   }
 
   getAssignmentUrl(assignmentId: number): string {

@@ -18,6 +18,12 @@
       "title": "Canvas Grades",
       "description": "Check your Canvas course grades",
       "mode": "view"
+    },
+    {
+      "name": "assignments",
+      "title": "Canvas Assignments",
+      "description": "View next due and recently completed assignments",
+      "mode": "view"
     }
   ],
   "preferences": [
