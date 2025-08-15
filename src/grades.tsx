@@ -1,4 +1,4 @@
-import { ActionPanel, Action, List, showToast, Toast, Icon } from "@raycast/api";
+import { ActionPanel, Action, List, showToast, Toast, Icon, Cache } from "@raycast/api";
 import { useState, useEffect } from "react";
 import CanvasAPI, { Grade } from "./canvas-api";
 
@@ -25,18 +25,96 @@ export default function Command() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Cache configuration
+  const GRADES_CACHE_KEY = "canvas_grades";
+  const GRADES_CACHE_TTL = 1000 * 60 * 5; // 5 minutes
+  const cache = new Cache();
+
   useEffect(() => {
     loadGrades();
   }, []);
 
+  async function getCachedGrades(): Promise<Grade[] | null> {
+    try {
+      // Check if cache exists first
+      if (!cache.has(GRADES_CACHE_KEY)) {
+        return null;
+      }
+      
+      const cached = cache.get(GRADES_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        // Check if cache is still valid
+        if (parsed.timestamp && Date.now() - parsed.timestamp < GRADES_CACHE_TTL) {
+          return parsed.data;
+        }
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function setCachedGrades(gradesData: Grade[]): Promise<void> {
+    try {
+      const cacheData = {
+        data: gradesData,
+        timestamp: Date.now()
+      };
+      cache.set(GRADES_CACHE_KEY, JSON.stringify(cacheData));
+    } catch (error) {
+      console.warn('Failed to cache grades:', error);
+    }
+  }
+
+  async function refreshGradesInBackground() {
+    try {
+      // Clear existing cache to force fresh data
+      cache.remove(GRADES_CACHE_KEY);
+      
+      const api = new CanvasAPI();
+      const gradesData = await api.getGrades();
+      
+      setGrades(gradesData);
+      await setCachedGrades(gradesData);
+      
+      showToast({
+        style: Toast.Style.Success,
+        title: "Grades Updated",
+        message: "Fresh data loaded from Canvas",
+      });
+    } catch (error) {
+      console.warn('Background refresh failed:', error);
+      // Don't show error to user for background refresh
+    }
+  }
+
   async function loadGrades() {
     try {
-      const api = new CanvasAPI();
-      
-      // Load course grades
-      const gradesData = await api.getGrades();
-      setGrades(gradesData);
+      // Try to load from cache first
+      const cachedGrades = await getCachedGrades();
+      if (cachedGrades) {
+        setGrades(cachedGrades);
+        setIsLoading(false);
+        
+        // Show a subtle indicator that data is from cache
+        showToast({
+          style: Toast.Style.Success,
+          title: "Grades Loaded",
+          message: "Showing cached data (refreshing in background)",
+        });
+        
+        // Refresh in background
+        refreshGradesInBackground();
+        return;
+      }
 
+      // No cache, load fresh data
+      const api = new CanvasAPI();
+      const gradesData = await api.getGrades();
+      
+      setGrades(gradesData);
+      await setCachedGrades(gradesData);
       setIsLoading(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
@@ -62,7 +140,30 @@ export default function Command() {
   }
 
   return (
-    <List isLoading={isLoading}>
+    <List 
+      isLoading={isLoading}
+      actions={
+        <ActionPanel>
+          <Action
+            title="Refresh Grades"
+            icon={Icon.ArrowClockwise}
+            onAction={refreshGradesInBackground}
+          />
+          <Action
+            title="Clear Cache"
+            icon={Icon.Trash}
+            onAction={() => {
+              cache.clear();
+              showToast({
+                style: Toast.Style.Success,
+                title: "Cache Cleared",
+                message: "All cached data has been removed"
+              });
+            }}
+          />
+        </ActionPanel>
+      }
+    >
       <List.Section title="📊 Course Grades" subtitle={`${grades.length} courses with grades`}>
         {grades.length > 0 && (
           <List.Item

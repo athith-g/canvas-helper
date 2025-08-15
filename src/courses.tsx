@@ -1,4 +1,4 @@
-import { ActionPanel, Action, List, showToast, Toast, Icon, Form } from "@raycast/api";
+import { ActionPanel, Action, List, showToast, Toast, Icon, Form, Cache } from "@raycast/api";
 import { useState, useEffect } from "react";
 import CanvasAPI, { Course } from "./canvas-api";
 
@@ -45,19 +45,26 @@ export default function Command() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Cache configuration
+  const COURSES_CACHE_KEY = "canvas_courses";
+  const COURSES_CACHE_TTL = 1000 * 60 * 15; // 15 minutes
+  const cache = new Cache();
+
   async function setCourseNickname(courseId: number, currentName: string, nickname: string) {
     try {
       const api = new CanvasAPI();
       await api.setCourseNickname(courseId, nickname);
       
       // Update the local state to reflect the change
-      setCourses(prevCourses => 
-        prevCourses.map(course => 
-          course.id === courseId 
-            ? { ...course, name: nickname }
-            : course
-        )
+      const updatedCourses = courses.map(course => 
+        course.id === courseId 
+          ? { ...course, name: nickname }
+          : course
       );
+      setCourses(updatedCourses);
+      
+      // Update the cache with the new data
+      await setCachedCourses(updatedCourses);
 
       showToast({
         style: Toast.Style.Success,
@@ -77,14 +84,65 @@ export default function Command() {
     loadCanvasData();
   }, []);
 
+  async function getCachedCourses(): Promise<Course[] | null> {
+    try {
+      // Check if cache exists first
+      if (!cache.has(COURSES_CACHE_KEY)) {
+        return null;
+      }
+      
+      const cached = cache.get(COURSES_CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        // Check if cache is still valid
+        if (parsed.timestamp && Date.now() - parsed.timestamp < COURSES_CACHE_TTL) {
+          return parsed.data;
+        }
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function setCachedCourses(coursesData: Course[]): Promise<void> {
+    try {
+      const cacheData = {
+        data: coursesData,
+        timestamp: Date.now()
+      };
+      cache.set(COURSES_CACHE_KEY, JSON.stringify(cacheData));
+    } catch (error) {
+      console.warn('Failed to cache courses:', error);
+    }
+  }
+
   async function loadCanvasData() {
     try {
-      const api = new CanvasAPI();
-      
-      // Load courses
-      const coursesData = await api.getCourses();
-      setCourses(coursesData);
+      // Try to load from cache first
+      const cachedCourses = await getCachedCourses();
+      if (cachedCourses) {
+        setCourses(cachedCourses);
+        setIsLoading(false);
+        
+        // Show a subtle indicator that data is from cache
+        showToast({
+          style: Toast.Style.Success,
+          title: "Courses Loaded",
+          message: "Showing cached data (refreshing in background)",
+        });
+        
+        // Refresh in background
+        refreshCoursesInBackground();
+        return;
+      }
 
+      // No cache, load fresh data
+      const api = new CanvasAPI();
+      const coursesData = await api.getCourses();
+      
+      setCourses(coursesData);
+      await setCachedCourses(coursesData);
       setIsLoading(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred');
@@ -94,6 +152,28 @@ export default function Command() {
         title: "Failed to load Canvas data",
         message: err instanceof Error ? err.message : 'Unknown error'
       });
+    }
+  }
+
+  async function refreshCoursesInBackground() {
+    try {
+      // Clear existing cache to force fresh data
+      cache.remove(COURSES_CACHE_KEY);
+      
+      const api = new CanvasAPI();
+      const coursesData = await api.getCourses();
+      
+      setCourses(coursesData);
+      await setCachedCourses(coursesData);
+      
+      showToast({
+        style: Toast.Style.Success,
+        title: "Courses Updated",
+        message: "Fresh data loaded from Canvas",
+      });
+    } catch (error) {
+      console.warn('Background refresh failed:', error);
+      // Don't show error to user for background refresh
     }
   }
 
@@ -110,7 +190,30 @@ export default function Command() {
   }
 
   return (
-    <List isLoading={isLoading}>
+    <List 
+      isLoading={isLoading}
+      actions={
+        <ActionPanel>
+          <Action
+            title="Refresh Courses"
+            icon={Icon.ArrowClockwise}
+            onAction={refreshCoursesInBackground}
+          />
+          <Action
+            title="Clear Cache"
+            icon={Icon.Trash}
+            onAction={() => {
+              cache.clear();
+              showToast({
+                style: Toast.Style.Success,
+                title: "Cache Cleared",
+                message: "All cached data has been removed"
+              });
+            }}
+          />
+        </ActionPanel>
+      }
+    >
       <List.Section title="📚 My Courses" subtitle={`${courses.length} active courses`}>
         {courses.map((course) => (
           <List.Item
