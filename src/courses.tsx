@@ -235,29 +235,35 @@ export default function Command() {
                     title="Open Modules"
                     url={new CanvasAPI().getCourseModulesUrl(course.id)}
                     icon={Icon.List}
+                    shortcut={{ modifiers: ["cmd"], key: "m" }}
                   />
                   <Action.OpenInBrowser
                     title="Open Assignments"
                     url={new CanvasAPI().getCourseAssignmentsUrl(course.id)}
                     icon={Icon.Document}
+                    shortcut={{ modifiers: ["cmd"], key: "a" }}
                   />
                   <Action.OpenInBrowser
                     title="Open Grades"
                     url={new CanvasAPI().getCourseGradesUrl(course.id)}
                     icon={Icon.Star}
+                    shortcut={{ modifiers: ["cmd"], key: "g" }}
                   />
                   <Action.OpenInBrowser
                     title="Open Files"
                     url={new CanvasAPI().getCourseFilesUrl(course.id)}
                     icon={Icon.Folder}
+                    shortcut={{ modifiers: ["cmd"], key: "f" }}
                   />
                   <Action.CopyToClipboard
                     title="Copy Course Code"
                     content={course.course_code}
+                    shortcut={{ modifiers: ["cmd"], key: "c" }}
                   />
                   <Action.Push
                     title="Set Course Nickname"
                     icon={Icon.Pencil}
+                    shortcut={{ modifiers: ["cmd"], key: "n" }}
                     target={
                       <CourseNicknameForm 
                         courseId={course.id}

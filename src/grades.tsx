@@ -158,16 +158,6 @@ export default function Command() {
       }
     >
       <List.Section title="📊 Course Grades" subtitle={`${grades.length} courses with grades`}>
-        {grades.length > 0 && (
-          <List.Item
-            title="📈 Grade Summary"
-            subtitle={`${getGradeSummary(grades)}`}
-            icon={Icon.BarChart}
-            accessories={[
-              { text: `${grades.length} courses` }
-            ]}
-          />
-        )}
         {grades.length > 0 ? (
           grades.map((grade) => (
             <List.Item
