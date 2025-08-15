@@ -1,0 +1,152 @@
+import { ActionPanel, Action, List, showToast, Toast, Icon, Form } from "@raycast/api";
+import { useState, useEffect } from "react";
+import CanvasAPI, { Course, CanvasEvent } from "./canvas-api";
+
+interface CourseNicknameFormProps {
+  courseId: number;
+  currentName: string;
+  onSetNickname: (courseId: number, currentName: string, nickname: string) => Promise<void>;
+}
+
+function CourseNicknameForm({ courseId, currentName, onSetNickname }: CourseNicknameFormProps) {
+  const [nickname, setNickname] = useState(currentName);
+
+  async function handleSubmit(values: { nickname: string }) {
+    await onSetNickname(courseId, currentName, values.nickname);
+  }
+
+  return (
+    <Form
+      actions={
+        <ActionPanel>
+          <Action.SubmitForm
+            title="Set Course Nickname"
+            onSubmit={handleSubmit}
+            icon={Icon.Pencil}
+          />
+        </ActionPanel>
+      }
+    >
+      <Form.TextField
+        id="nickname"
+        title="Course Nickname"
+        placeholder="Enter course nickname"
+        value={nickname}
+        onChange={setNickname}
+      />
+      <Form.Description text={`Current name: "${currentName}"`} />
+      <Form.Description text="This sets a personal nickname for the course that only you can see." />
+    </Form>
+  );
+}
+
+export default function Command() {
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  async function setCourseNickname(courseId: number, currentName: string, nickname: string) {
+    try {
+      const api = new CanvasAPI();
+      await api.setCourseNickname(courseId, nickname);
+      
+      // Update the local state to reflect the change
+      setCourses(prevCourses => 
+        prevCourses.map(course => 
+          course.id === courseId 
+            ? { ...course, name: nickname }
+            : course
+        )
+      );
+
+      showToast({
+        style: Toast.Style.Success,
+        title: "Course Nickname Set",
+        message: `"${currentName}" nickname set to "${nickname}"`
+      });
+    } catch (err) {
+      showToast({
+        style: Toast.Style.Failure,
+        title: "Failed to Set Course Nickname",
+        message: err instanceof Error ? err.message : 'Unknown error'
+      });
+    }
+  }
+
+  useEffect(() => {
+    loadCanvasData();
+  }, []);
+
+  async function loadCanvasData() {
+    try {
+      const api = new CanvasAPI();
+      
+      // Load courses
+      const coursesData = await api.getCourses();
+      setCourses(coursesData);
+
+      setIsLoading(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
+      setIsLoading(false);
+      showToast({
+        style: Toast.Style.Failure,
+        title: "Failed to load Canvas data",
+        message: err instanceof Error ? err.message : 'Unknown error'
+      });
+    }
+  }
+
+  if (error) {
+    return (
+      <List>
+        <List.EmptyView
+          icon={Icon.ExclamationMark}
+          title="Configuration Error"
+          description={error}
+        />
+      </List>
+    );
+  }
+
+  return (
+    <List isLoading={isLoading}>
+      <List.Section title="📚 My Courses" subtitle={`${courses.length} active courses`}>
+        {courses.map((course) => (
+          <List.Item
+            key={course.id}
+            title={course.name}
+            subtitle={course.course_code}
+            accessories={[
+              { text: course.enrollment_state },
+              { date: new Date(course.start_at) }
+            ]}
+                          actions={
+                <ActionPanel>
+                  <Action.OpenInBrowser
+                    title="Open in Canvas"
+                    url={new CanvasAPI().getCourseUrl(course.id)}
+                  />
+                  <Action.CopyToClipboard
+                    title="Copy Course Code"
+                    content={course.course_code}
+                  />
+                  <Action.Push
+                    title="Set Course Nickname"
+                    icon={Icon.Pencil}
+                    target={
+                      <CourseNicknameForm 
+                        courseId={course.id}
+                        currentName={course.name}
+                        onSetNickname={setCourseNickname}
+                      />
+                    }
+                  />
+                </ActionPanel>
+              }
+          />
+        ))}
+      </List.Section>
+    </List>
+  );
+}
