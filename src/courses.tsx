@@ -1,6 +1,6 @@
 import { ActionPanel, Action, List, showToast, Toast, Icon, Form } from "@raycast/api";
 import { useState, useEffect } from "react";
-import CanvasAPI, { Course, CanvasEvent } from "./canvas-api";
+import CanvasAPI, { Course } from "./canvas-api";
 
 interface CourseNicknameFormProps {
   courseId: number;
@@ -121,29 +121,29 @@ export default function Command() {
               { text: course.enrollment_state },
               { date: new Date(course.start_at) }
             ]}
-                          actions={
-                <ActionPanel>
-                  <Action.OpenInBrowser
-                    title="Open in Canvas"
-                    url={new CanvasAPI().getCourseUrl(course.id)}
-                  />
-                  <Action.CopyToClipboard
-                    title="Copy Course Code"
-                    content={course.course_code}
-                  />
-                  <Action.Push
-                    title="Set Course Nickname"
-                    icon={Icon.Pencil}
-                    target={
-                      <CourseNicknameForm 
-                        courseId={course.id}
-                        currentName={course.name}
-                        onSetNickname={setCourseNickname}
-                      />
-                    }
-                  />
-                </ActionPanel>
-              }
+            actions={
+              <ActionPanel>
+                <Action.OpenInBrowser
+                  title="Open in Canvas"
+                  url={new CanvasAPI().getCourseUrl(course.id)}
+                />
+                <Action.CopyToClipboard
+                  title="Copy Course Code"
+                  content={course.course_code}
+                />
+                <Action.Push
+                  title="Set Course Nickname"
+                  icon={Icon.Pencil}
+                  target={
+                    <CourseNicknameForm 
+                      courseId={course.id}
+                      currentName={course.name}
+                      onSetNickname={setCourseNickname}
+                    />
+                  }
+                />
+              </ActionPanel>
+            }
           />
         ))}
       </List.Section>

@@ -8,9 +8,15 @@
   "license": "MIT",
   "commands": [
     {
-      "name": "canvas",
-      "title": "Canvas LMS",
-      "description": "View courses and assignments from Canvas LMS",
+      "name": "courses",
+      "title": "Canvas Courses",
+      "description": "View and manage your Canvas courses",
+      "mode": "view"
+    },
+    {
+      "name": "grades",
+      "title": "Canvas Grades",
+      "description": "Check your Canvas course grades",
       "mode": "view"
     }
   ],

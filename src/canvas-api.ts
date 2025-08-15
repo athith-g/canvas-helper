@@ -204,6 +204,10 @@ class CanvasAPI {
     return `${this.baseUrl}/courses/${courseId}`;
   }
 
+  getCourseGradesUrl(courseId: number): string {
+    return `${this.baseUrl}/courses/${courseId}/grades`;
+  }
+
   getAssignmentUrl(assignmentId: number): string {
     return `${this.baseUrl}/assignments/${assignmentId}`;
   }
