@@ -11,14 +11,7 @@ function getGradeIcon(grade: string): Icon {
   return Icon.Document; // Default icon for numeric grades or N/A
 }
 
-function getGradeSummary(grades: Grade[]): string {
-  if (grades.length === 0) return "No course grades available";
-  
-  const totalScore = grades.reduce((sum, grade) => sum + grade.score, 0);
-  const averageScore = totalScore / grades.length;
-  
-  return `Average: ${averageScore.toFixed(1)}%`;
-}
+
 
 export default function Command() {
   const [grades, setGrades] = useState<Grade[]>([]);

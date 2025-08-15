@@ -224,29 +224,50 @@ export default function Command() {
               { text: course.enrollment_state },
               { date: new Date(course.start_at) }
             ]}
-            actions={
-              <ActionPanel>
-                <Action.OpenInBrowser
-                  title="Open in Canvas"
-                  url={new CanvasAPI().getCourseUrl(course.id)}
-                />
-                <Action.CopyToClipboard
-                  title="Copy Course Code"
-                  content={course.course_code}
-                />
-                <Action.Push
-                  title="Set Course Nickname"
-                  icon={Icon.Pencil}
-                  target={
-                    <CourseNicknameForm 
-                      courseId={course.id}
-                      currentName={course.name}
-                      onSetNickname={setCourseNickname}
-                    />
-                  }
-                />
-              </ActionPanel>
-            }
+                          actions={
+                <ActionPanel>
+                  <Action.OpenInBrowser
+                    title="Open Course Home"
+                    url={new CanvasAPI().getCourseUrl(course.id)}
+                    shortcut={{ modifiers: ["cmd"], key: "enter" }}
+                  />
+                  <Action.OpenInBrowser
+                    title="Open Modules"
+                    url={new CanvasAPI().getCourseModulesUrl(course.id)}
+                    icon={Icon.List}
+                  />
+                  <Action.OpenInBrowser
+                    title="Open Assignments"
+                    url={new CanvasAPI().getCourseAssignmentsUrl(course.id)}
+                    icon={Icon.Document}
+                  />
+                  <Action.OpenInBrowser
+                    title="Open Grades"
+                    url={new CanvasAPI().getCourseGradesUrl(course.id)}
+                    icon={Icon.Star}
+                  />
+                  <Action.OpenInBrowser
+                    title="Open Files"
+                    url={new CanvasAPI().getCourseFilesUrl(course.id)}
+                    icon={Icon.Folder}
+                  />
+                  <Action.CopyToClipboard
+                    title="Copy Course Code"
+                    content={course.course_code}
+                  />
+                  <Action.Push
+                    title="Set Course Nickname"
+                    icon={Icon.Pencil}
+                    target={
+                      <CourseNicknameForm 
+                        courseId={course.id}
+                        currentName={course.name}
+                        onSetNickname={setCourseNickname}
+                      />
+                    }
+                  />
+                </ActionPanel>
+              }
           />
         ))}
       </List.Section>
