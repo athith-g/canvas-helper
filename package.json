@@ -9,25 +9,25 @@
   "commands": [
     {
       "name": "dashboard",
-      "title": "Canvas Dashboard",
+      "title": "Go to Dashboard",
       "description": "Quick access to your Canvas dashboard",
       "mode": "no-view"
     },
     {
       "name": "courses",
-      "title": "Canvas Courses",
+      "title": "Courses",
       "description": "View and manage your Canvas courses with quick navigation actions",
       "mode": "view"
     },
     {
       "name": "grades",
-      "title": "Canvas Grades",
+      "title": "Grades",
       "description": "Check your Canvas course grades with real-time data",
       "mode": "view"
     },
     {
       "name": "assignments",
-      "title": "Canvas Assignments",
+      "title": "Assignments",
       "description": "Track next due assignments and view assignment statistics by course",
       "mode": "view"
     }
